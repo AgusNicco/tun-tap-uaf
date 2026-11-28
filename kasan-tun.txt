@@ -1,0 +1,126 @@
+BUG: KASAN: slab-use-after-free in __nfqnl_enqueue_packet+0x33d0/0x38c0
+Read of size 8 at addr ff11000010d09930 by task tun_nfqueue_uaf/270
+
+CPU: 0 UID: 1000 PID: 270 Comm: tun_nfqueue_uaf Not tainted 7.4.0-rc4+ #2 PREEMPT(lazy) 
+Hardware name: Bochs Bochs, BIOS Bochs 01/01/2011
+Call Trace:
+ <TASK>
+ dump_stack_lvl+0xab/0xe0
+ print_report+0xd0/0x630
+ ? __pfx__raw_spin_lock_irqsave+0x10/0x10
+ ? __nfqnl_enqueue_packet+0x33d0/0x38c0
+ kasan_report+0xe5/0x120
+ ? __nfqnl_enqueue_packet+0x33d0/0x38c0
+ __nfqnl_enqueue_packet+0x33d0/0x38c0
+ ? __pfx___nfqnl_enqueue_packet+0x10/0x10
+ nfqnl_enqueue_packet+0x742/0x990
+ ? nf_queue_entry_get_refs+0x2ac/0x3a0
+ ? __pfx_nfqnl_enqueue_packet+0x10/0x10
+ ? __kmalloc_noprof+0x1e7/0x500
+ ? nf_queue+0x154/0x1520
+ nf_queue+0x776/0x1520
+ ? native_apic_msr_write+0x28/0x40
+ ? br_pass_frame_up+0x2f1/0x360
+ ? __pfx_nf_queue+0x10/0x10
+ ? kernel_text_address+0x153/0x170
+ nfqnl_reinject+0x8e4/0x1430
+ nfqnl_recv_verdict+0xbf6/0x25f0
+ ? __pfx_nfqnl_recv_verdict+0x10/0x10
+ ? ftrace_graph_ret_addr+0x16f/0x260
+ ? ftrace_graph_ret_addr+0x16f/0x260
+ ? __nla_parse+0x40/0x60
+ ? __pfx_nfqnl_recv_verdict+0x10/0x10
+ nfnetlink_rcv_msg+0x4f9/0x8f0
+ ? __pfx_nfnetlink_rcv_msg+0x10/0x10
+ netlink_rcv_skb+0x157/0x400
+ ? __pfx_nfnetlink_rcv_msg+0x10/0x10
+ ? __pfx_netlink_rcv_skb+0x10/0x10
+ ? ns_capable+0xd2/0x110
+ nfnetlink_rcv+0x1b8/0x430
+ ? __pfx_nfnetlink_rcv+0x10/0x10
+ ? is_vmalloc_addr+0x8b/0xb0
+ netlink_unicast+0x7cc/0xa10
+ ? __pfx_netlink_unicast+0x10/0x10
+ ? netlink_recvmsg+0x55f/0xa20
+ netlink_sendmsg+0x97a/0x1040
+ ? __pfx_netlink_sendmsg+0x10/0x10
+ ? update_cfs_rq_load_avg+0x5a/0x560
+ ? fdget+0x19a/0x450
+ ? import_ubuf+0x1b6/0x220
+ ? __pfx_netlink_sendmsg+0x10/0x10
+ ? __sys_sendto+0x446/0x4b0
+ __sys_sendto+0x446/0x4b0
+ ? __pfx___sys_sendto+0x10/0x10
+ ? __switch_to+0x7ea/0x10d0
+ ? xfd_validate_state+0x5b/0x180
+ __x64_sys_sendto+0xe5/0x1c0
+ ? fpregs_assert_state_consistent+0x10d/0x150
+ do_syscall_64+0xd0/0x4c0
+ entry_SYSCALL_64_after_hwframe+0x77/0x7f
+RIP: 0033:0x7f241ee510fd
+Code: c3 ff ff ff ff 64 89 02 eb b9 0f 1f 00 f3 0f 1e fa 80 3d 55 ff 0d 00 00 41 89 ca 74 20 45 31 c9 45 31 c0 b8 2c 00 00 00 0f 05 <48> 3d 00 f0 ff ff 77 6b c3 66 2e 0f 1f 84 00 00 00 00 00 55 48 89
+RSP: 002b:00007ffc574eb8b8 EFLAGS: 00000246 ORIG_RAX: 000000000000002c
+RAX: ffffffffffffffda RBX: 0000000000000004 RCX: 00007f241ee510fd
+RDX: 0000000000000020 RSI: 00005653cb7c2060 RDI: 0000000000000004
+RBP: 0000000000000000 R08: 0000000000000000 R09: 0000000000000000
+R10: 0000000000000000 R11: 0000000000000246 R12: 0000000000000003
+R13: 0000000000000001 R14: 00007ffc574ec988 R15: 00000000000003e8
+ </TASK>
+
+Allocated by task 270:
+ kasan_save_stack+0x33/0x60
+ kasan_save_track+0x14/0x40
+ __kasan_slab_alloc+0x6e/0x70
+ kmem_cache_alloc_noprof+0x13f/0x3d0
+ alloc_empty_file+0x60/0x1f0
+ path_openat+0xdb/0x1f30
+ do_file_open+0x211/0x430
+ do_sys_openat2+0x156/0x1d0
+ __x64_sys_openat+0x146/0x200
+ do_syscall_64+0xd0/0x4c0
+ entry_SYSCALL_64_after_hwframe+0x77/0x7f
+
+Freed by task 15:
+ kasan_save_stack+0x33/0x60
+ kasan_save_track+0x14/0x40
+ kasan_save_free_info+0x3b/0x60
+ __kasan_slab_free+0x57/0x80
+ slab_free_after_rcu_debug+0xbe/0x1e0
+ rcu_core+0x55f/0x1830
+ handle_softirqs+0x1b8/0x600
+ run_ksoftirqd+0x25/0x30
+ smpboot_thread_fn+0x3cc/0x940
+ kthread+0x32c/0x430
+ ret_from_fork+0x497/0x790
+ ret_from_fork_asm+0x1a/0x30
+
+Last potentially related work creation:
+ kasan_save_stack+0x33/0x60
+ __kasan_record_aux_stack+0x9b/0xb0
+ kmem_cache_free+0xfc/0x420
+ __fput+0x643/0xb60
+ fput_close_sync+0x11d/0x240
+ __x64_sys_close+0x90/0x120
+ do_syscall_64+0xd0/0x4c0
+ entry_SYSCALL_64_after_hwframe+0x77/0x7f
+
+The buggy address belongs to the object at ff11000010d09900
+                which belongs to the cache filp of size 168
+The buggy address is located 48 bytes inside of
+                freed 168-byte region [ff11000010d09900, ff11000010d099a8)
+
+The buggy address belongs to the physical page:
+page: refcount:0 mapcount:0 mapping:0000000000000000 index:0xff11000010d09400 pfn:0x10d09
+flags: 0x80000000000200(workingset|node=0|zone=1)
+page_type: f5(slab)
+raw: 0080000000000200 ff110000013f0500 ffd4000000443cd0 ffd400000042e710
+raw: ff11000010d09400 000000020010000e 00000000f5000000 0000000000000000
+page dumped because: kasan: bad access detected
+
+Memory state around the buggy address:
+ ff11000010d09800: fa fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb
+ ff11000010d09880: fb fb fb fb fb fc fc fc fc fc fc fc fc fc fc fc
+>ff11000010d09900: fa fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb
+                                     ^
+ ff11000010d09980: fb fb fb fb fb fc fc fc fc fc fc fc fc fc fc fc
+ ff11000010d09a00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
